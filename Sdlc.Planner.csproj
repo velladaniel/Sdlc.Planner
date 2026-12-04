@@ -30,4 +30,51 @@
     <None Include="skills\**" Pack="true" PackagePath="skills\" />
   </ItemGroup>
 
+  <UsingTask TaskName="_SdlcPlannerSortLines"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Lines ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <SortedLines ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code Type="Fragment" Language="cs">
+<![CDATA[
+SortedLines = Lines
+    .Select(item => item.ItemSpec.Replace('\\', '/'))
+    .Where(line => !string.IsNullOrWhiteSpace(line))
+    .Distinct(StringComparer.Ordinal)
+    .OrderBy(line => line, StringComparer.Ordinal)
+    .Select(line => (ITaskItem)new TaskItem(line))
+    .ToArray();
+]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="_GenerateSdlcPlannerManagedManifest" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <_SdlcPlannerGeneratedManifest>$(IntermediateOutputPath)managed.manifest</_SdlcPlannerGeneratedManifest>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SdlcPlannerPackManagedRaw Include="content/managed/**/*" />
+      <_SdlcPlannerPackManagedRel Include="@(_SdlcPlannerPackManagedRaw->'%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <_SdlcPlannerSortLines Lines="@(_SdlcPlannerPackManagedRel)">
+      <Output TaskParameter="SortedLines" ItemName="_SdlcPlannerPackManagedSorted" />
+    </_SdlcPlannerSortLines>
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(_SdlcPlannerGeneratedManifest)"
+                      Lines="@(_SdlcPlannerPackManagedSorted)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <None Include="$(_SdlcPlannerGeneratedManifest)" Pack="true" PackagePath="sdlc-planner/" />
+    </ItemGroup>
+  </Target>
+
 </Project>

@@ -82,10 +82,12 @@ Assert-Condition ($null -eq $diff) ("Tracker adapter operation mismatch between 
 Write-Host "   OK: $($jiraOps.Count) operations match across jira.md and kaneo.md"
 
 Write-Host '4. Validating zero overlap between content/managed and content/seed...'
-$managedRoot = Join-Path (Join-Path $repoRoot 'content') 'managed'
-$seedRoot = Join-Path (Join-Path $repoRoot 'content') 'seed'
-$managedRel = Get-ChildItem -Path $managedRoot -Recurse -File | ForEach-Object { $_.FullName.Substring($managedRoot.Length + 1).Replace('\', '/') }
-$seedRel = Get-ChildItem -Path $seedRoot -Recurse -File | ForEach-Object { $_.FullName.Substring($seedRoot.Length + 1).Replace('\', '/') }
+$managedRoot = (Join-Path (Join-Path $repoRoot 'content') 'managed').TrimEnd('\', '/')
+$seedRoot = (Join-Path (Join-Path $repoRoot 'content') 'seed').TrimEnd('\', '/')
+$managedRel = @([System.IO.Directory]::EnumerateFiles($managedRoot, '*', [System.IO.SearchOption]::AllDirectories) | ForEach-Object { $_.Substring($managedRoot.Length + 1).Replace('\', '/') })
+$seedRel = @([System.IO.Directory]::EnumerateFiles($seedRoot, '*', [System.IO.SearchOption]::AllDirectories) | ForEach-Object { $_.Substring($seedRoot.Length + 1).Replace('\', '/') })
+Assert-Condition ($managedRel.Count -gt 0) "No files found under $managedRoot"
+Assert-Condition ($seedRel.Count -gt 0) "No files found under $seedRoot"
 $overlap = Compare-Object -ReferenceObject $managedRel -DifferenceObject $seedRel -IncludeEqual -ExcludeDifferent
 Assert-Condition ($null -eq $overlap) ("Managed and seed content overlap on relative path(s): " + (($overlap | ForEach-Object { $_.InputObject }) -join ', '))
 Write-Host '   OK: zero relative-path overlap between managed and seed'
@@ -126,6 +128,9 @@ try {
     $nugetConfig = @"
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
+  <config>
+    <add key="globalPackagesFolder" value="$pkgsDir" />
+  </config>
   <packageSources>
     <clear />
     <add key="local" value="$feedDir" />
@@ -147,7 +152,10 @@ try {
     $consumerCsprojPath = Join-Path $consumerDir 'Consumer.csproj'
     [System.IO.File]::WriteAllText($consumerCsprojPath, $consumerCsproj)
 
-    & dotnet build $consumerCsprojPath --packages $pkgsDir
+    & dotnet restore $consumerCsprojPath --packages $pkgsDir
+    Assert-Condition ($LASTEXITCODE -eq 0) "Consumer dotnet restore failed with exit code $LASTEXITCODE"
+
+    & dotnet build $consumerCsprojPath --no-restore
     Assert-Condition ($LASTEXITCODE -eq 0) "Consumer dotnet build failed with exit code $LASTEXITCODE"
 
     foreach ($name in $agentNames) {
@@ -171,12 +179,13 @@ try {
 
     $manifestPath = Join-Path (Join-Path $consumerDir '.github') '.sdlc-planner.manifest'
     Assert-Condition (Test-Path $manifestPath) 'Manifest file .github/.sdlc-planner.manifest was not created'
-    $manifestLines = @(Get-Content $manifestPath | Where-Object { $_ -ne '' })
+    $manifestLines = @([System.IO.File]::ReadAllLines($manifestPath) | Where-Object { $_ -ne '' })
     Assert-Condition ($manifestLines.Count -ge $agentFiles.Count) 'Manifest appears incomplete'
     foreach ($line in $manifestLines) {
         Assert-Condition (-not ($line -match '\\')) "Manifest contains backslash in '$line'"
     }
-    $sortedLines = @($manifestLines | Sort-Object { $_ })
+    [string[]]$sortedLines = [string[]]@($manifestLines)
+    [System.Array]::Sort($sortedLines, [System.StringComparer]::Ordinal)
     Assert-Condition ((($manifestLines -join "`n")) -eq (($sortedLines -join "`n"))) 'Manifest lines are not sorted alphabetically'
 
     Write-Host "   OK: Sdlc.Planner $version packed, synced, preserved seeds/3P agents, and pruned retired files"
