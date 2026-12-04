@@ -1,6 +1,6 @@
 # Tracker adapter: Jira
 
-Used by the **ticket-sync** agent when `docs/tickets/config.md` has `Provider: jira`. Values in `<angle brackets>` come from the `## Jira` section of that config. Managed by the Sdlc.Planner package — don't edit it in a consuming repo; change project-specific values in the config instead.
+Used by the **ticket-sync** and **tech-lead** agents when `docs/tickets/config.md` has `Provider: jira`. Values in `<angle brackets>` come from the `## Jira` section of that config. Managed by the Sdlc.Planner package — don't edit it in a consuming repo; change project-specific values in the config instead.
 
 ## Setup
 
@@ -47,6 +47,11 @@ If the config defines a Team field, **every** JQL search must include `AND "cf[<
 | **CreateStory** | `jira_create_issue`, type `Story`, project, Team field if configured; then `jira_link_to_epic` to the group |
 | **UpdateStory** | `jira_update_issue` |
 | **GetStory** | `jira_get_issue` (includes sub-tasks, attachments, status) |
+| **GetTicket** | `jira_get_issue` on `<KEY>` (includes description, status, priority, comments, issue links/blockers, sub-tasks, attachments; works for Stories, Bugs, and Tasks) |
+| **ListReadyTickets** | `jira_search`: `project = <JIRA_PROJECT_KEY> AND statusCategory = "To Do" AND issuetype NOT IN (Epic, Sub-task)` (+ `AND "Epic Link" = <GROUP_KEY>` when scoped to a domain group; + scoping rule) `ORDER BY priority DESC, created ASC` |
+| **StartTicket** | `jira_transition_issue` to the workflow's `In Progress` status (list available transitions first; skip if status category is already `indeterminate`) |
+| **MoveToReview** | If `In Review status` is set in `docs/tickets/config.md` (and not `none`), `jira_transition_issue` to that status (verify the transition exists first; if unavailable, leave in `In Progress` and report it); otherwise leave in `In Progress` |
+| **AddComment** | `jira_add_comment` on `<KEY>` with the delivery, unit-test, and code-review summary |
 | **CreateSubtask** | `jira_create_issue`, type `Sub-task`, parent = the Story |
 | **FindSubtask** | `jira_get_issue` on the Story and match sub-task summaries to the task text |
 | **CompleteSubtask** | `jira_transition_issue` to the workflow's Done status |

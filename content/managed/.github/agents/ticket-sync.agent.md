@@ -1,6 +1,11 @@
 ---
 description: 'Syncs Status: Ready+ user stories from docs/userstories/ into the configured ticket tracker (Jira or Kaneo) as Stories grouped per domain, with Sub-tasks, and pulls ticket status back into the story files. Tracker details come from docs/tickets/config.md and .github/trackers/<provider>.md.'
 tools: [vscode/askQuestions, execute, read, agent, edit, search, web, mcp-atlassian/*, kaneo/*]
+handoffs:
+  - label: Deliver Ready tickets with tech-lead
+    agent: tech-lead
+    prompt: Read the Ready tickets from the configured ticket tracker, order them by dependency, and orchestrate our configured coding, unit-testing, and code-review subagents to deliver them.
+    send: false
 ---
 
 # Ticket Sync Agent

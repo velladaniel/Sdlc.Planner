@@ -1,6 +1,6 @@
 # Ticket Tracker Configuration
 
-Project-specific settings for the **ticket-sync** agent. This file is seeded once by the Sdlc.Planner package and never overwritten — edit it for your project. The workflow lives in `.github/agents/ticket-sync.agent.md`; the tool-level details for each tracker live in `.github/trackers/<provider>.md`. If a required value is still a `<PLACEHOLDER>`, the agent asks you for it and fills it in.
+Project-specific settings for the **ticket-sync** and **tech-lead** agents. This file is seeded once by the Sdlc.Planner package and never overwritten — edit it for your project. The workflows live in `.github/agents/ticket-sync.agent.md` and `.github/agents/tech-lead.agent.md` (with external subagent routing in [agents.md](agents.md)); the tool-level details for each tracker live in `.github/trackers/<provider>.md`. If a required value is still a `<PLACEHOLDER>`, the agent asks you for it and fills it in.
 
 ## Provider
 
@@ -17,6 +17,7 @@ Set it to `jira` or `kaneo`, then fill in only the matching section below and de
 
 - **Jira project key**: `<JIRA_PROJECT_KEY>`
 - **Jira URL**: `https://<your-tenant>.atlassian.net` (also set it in `.vscode/mcp.json`)
+- **In Review status** *(optional — where `tech-lead` moves a ticket once tests and review pass; set to `none` to keep `In Progress`)*: `<IN_REVIEW_STATUS_OR_NONE>`
 - **Team field** *(optional — delete these three lines if your Jira has none)*:
   - Field: `<TEAM_FIELD_ID>` (`cf[<TEAM_FIELD_NUMBER>]`)
   - Team IDs to scope every search to: `<TEAM_ID>[, <OTHER_TEAM_IDS>]`
@@ -33,5 +34,7 @@ Set it to `jira` or `kaneo`, then fill in only the matching section below and de
   - `in-progress`: `<slug>[, <slug>]`
   - `done`: `<slug>`
   - **New column** (where created stories go): `<slug>`
+  - **In Progress column** (where `tech-lead` moves started tickets): `<slug>`
+  - **Review column** *(optional — where `tech-lead` moves tickets once tests and review pass; set to `none` to keep `In Progress`)*: `<slug_or_none>`
   - **Done column**: `<slug>`
   - **Cancelled column** *(optional)*: `<slug>`

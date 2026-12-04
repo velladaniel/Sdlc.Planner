@@ -6,8 +6,8 @@ NuGet package that delivers the Sdlc.Planner AI harness (Copilot agents, instruc
 
 | Kind | Files | Behaviour |
 |---|---|---|
-| **Managed** | `.github/agents/{business-analyst,architect,designer,product-owner,automation-qa,proposals,ticket-sync}.agent.md`, `.github/trackers/{jira,kaneo}.md`, `.github/instructions/*.instructions.md` | Overwritten on build when the package changes. Don't edit in the consuming repo. |
-| **Seed** | `.github/copilot-instructions.md`, `docs/tickets/config.md`, `docs/{readme,pid,project-overview,architecture}.md`, `docs/proposals/{readme,_template}.md`, `docs/{technical-decisions,risk-log}/{readme,_template}.md`, `docs/reqs/{readme,_template}.md`, `docs/designs/design.md` | Copied only if missing, so project-specific content is never overwritten. Decisions and risks are one date-named file per entry (no sequential numbers, no index) so feature branches never conflict. `docs/tickets/config.md` and design.md contain placeholders to fill in. |
+| **Managed** | `.github/agents/{business-analyst,architect,designer,product-owner,automation-qa,proposals,ticket-sync,tech-lead}.agent.md`, `.github/trackers/{jira,kaneo}.md`, `.github/instructions/*.instructions.md` | Overwritten on build when the package changes. Don't edit in the consuming repo. |
+| **Seed** | `.github/copilot-instructions.md`, `docs/tickets/{config,agents}.md`, `docs/{readme,pid,project-overview,architecture}.md`, `docs/proposals/{readme,_template}.md`, `docs/{technical-decisions,risk-log}/{readme,_template}.md`, `docs/reqs/{readme,_template}.md`, `docs/designs/design.md` | Copied only if missing, so project-specific content is never overwritten. Decisions and risks are one date-named file per entry (no sequential numbers, no index) so feature branches never conflict. `docs/tickets/{config,agents}.md` and design.md contain placeholders to fill in. |
 
 The package also ships `skills/sdlc-planner/SKILL.md` so skill-discovery tools (e.g. `dotnet-package-skills`) can pick it up.
 
@@ -55,6 +55,12 @@ dotnet build
 Ticket handling is split three ways: the tracker-neutral workflow (`ticket-sync` agent, managed), one adapter per tracker (`.github/trackers/`, managed), and your project settings (`docs/tickets/config.md`, seed). Set `Provider:` to `jira` or `kaneo` in the config; the agent adds the matching MCP server to `.vscode/mcp.json` if missing. Kaneo has no epics or attachments, so groups become a labelled parent task and design images are linked as repo paths.
 
 **Migrating from the old seeded jira-sync agent:** delete `.github/agents/jira-sync.agent.md`, move your Jira settings into `docs/tickets/config.md`, and rename `.jira-*` files to `docs/tickets/`. `Jira:` story lines are rewritten to `Ticket:` automatically when touched.
+
+## Ticket delivery (`tech-lead` + external agents)
+
+Sdlc.Planner does not bundle coding, unit-testing, or code-review personas. Instead, the **tech-lead** agent reads Ready tickets from Jira or Kaneo (both synced stories and standalone board bugs/tasks), enriches them with `docs/` context (`userstories/`, `reqs/`, `architecture.md`, `technical-decisions/`, `designs/`, `qa/`), orders them by dependency, and dispatches whatever third-party or community Copilot agents you have installed (`.github/agents/`, `~/.copilot/agents/`, or VS Code extensions/plugins) via `runSubagent`.
+
+Routing lives in `docs/tickets/agents.md` (seeded, never overwritten): map `code`, `unit-test`, and `review` stages — plus optional conditional rules such as UI vs. backend or `docs/qa/` automation stories — to your installed agent names and invocation hints. On first run, `tech-lead` inspects installed external agents and fills the table interactively. Each ticket runs `Code → Unit Tests → Build/Test check → Review` (or `tdd`), auto-remediating up to 2 rounds before creating a clean local commit on a feature/stacked branch and moving the ticket to `In Review`.
 
 ## License
 

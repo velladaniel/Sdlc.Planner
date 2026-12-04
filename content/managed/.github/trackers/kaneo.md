@@ -1,6 +1,6 @@
 # Tracker adapter: Kaneo
 
-Used by the **ticket-sync** agent when `docs/tickets/config.md` has `Provider: kaneo`. Values in `<angle brackets>` come from the `## Kaneo` section of that config. Managed by the Sdlc.Planner package — don't edit it in a consuming repo; change project-specific values in the config instead.
+Used by the **ticket-sync** and **tech-lead** agents when `docs/tickets/config.md` has `Provider: kaneo`. Values in `<angle brackets>` come from the `## Kaneo` section of that config. Managed by the Sdlc.Planner package — don't edit it in a consuming repo; change project-specific values in the config instead.
 
 Kaneo is an open-source project tracker (<https://kaneo.app>). It has no Epic or Sub-task issue types, no Team field and no attachment tool in its MCP server, so this adapter maps those concepts onto tasks, relations and labels and lists the fallbacks explicitly.
 
@@ -33,7 +33,7 @@ Uses Kaneo's MCP server. Either option exposes the same tools. Add one to `.vsco
 }
 ```
 
-The server key must be `kaneo` — the ticket-sync agent's tool list refers to it as `kaneo/*`.
+The server key must be `kaneo` — the `ticket-sync` and `tech-lead` agents' tool lists refer to it as `kaneo/*`.
 
 ## Concept mapping
 
@@ -56,6 +56,11 @@ The server key must be `kaneo` — the ticket-sync agent's tool list refers to i
 | **CreateStory** | `create_task` in `<KANEO_PROJECT>` with the description built by the agent; status = the config's `New column`; then link to the group (`create_task_relation` as a subtask of the group task, or `attach_label_to_task`) |
 | **UpdateStory** | `update_task` |
 | **GetStory** | `get_task` / `get_task_by_ticket_id` (+ `get_task_relations` for sub-tasks, `list_task_comments` if needed) |
+| **GetTicket** | `get_task` / `get_task_by_ticket_id` (+ `get_task_relations` for blockers and subtasks, `list_task_comments` for discussion context) |
+| **ListReadyTickets** | `list_tasks` in `<KANEO_PROJECT>`, keeping tasks whose column slug maps to `new` in `docs/tickets/config.md` (exclude tasks labelled `group`, and exclude tasks that are subtasks of a non-group task; when scoped to a domain group, keep only tasks related to that group task or carrying label `group:<domain>`) |
+| **StartTicket** | `update_task_status` to the config's `In Progress column` (or the first slug listed under `in-progress` if `In Progress column` is unset; skip if already in an `in-progress` column) |
+| **MoveToReview** | If `Review column` is set in `docs/tickets/config.md` (and not `none`), `update_task_status` to that column slug; otherwise leave in its current `in-progress` column |
+| **AddComment** | `create_task_comment` on the task with the Markdown delivery, unit-test, and code-review summary |
 | **CreateSubtask** | `create_task` + `create_task_relation` marking it a subtask of the Story. Read the relation tool's input schema and use its parent/subtask relation type — don't guess type names. |
 | **FindSubtask** | `get_task_relations` on the Story and match titles |
 | **CompleteSubtask** | `update_task_status` to the config's `Done column` (skip if already there) |

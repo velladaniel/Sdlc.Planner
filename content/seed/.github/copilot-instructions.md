@@ -16,7 +16,7 @@ This is **Sdlc.Planner**, a reusable AI harness that tracks a project's initiati
 
 ## Dedicated Agents
 
-Seven custom agents drive the actual workflows here (see the agents dropdown in the Chat view), each scoped to one stage of the pipeline:
+Eight custom agents drive the actual workflows here (see the agents dropdown in the Chat view), each scoped to one stage of the pipeline:
 
 - **proposals** — manages isolated brainstorming workspaces under `docs/proposals/<slug>/`: create, list, share, discard, and (only on your explicit approval) promote into the real docs. Ask it to create or switch to a proposal and it becomes the active one (`docs/proposals/.active`, git-ignored); every agent then writes only inside that sandbox and prefixes replies with `Proposal: <slug>` until you tell the proposals agent to leave it, so real docs, designs, stories, risks and tickets stay clean.
 - **business-analyst** — turns a raw idea into structured requirements under `docs/reqs/`, following [docs/reqs/_template.md](../docs/reqs/_template.md), checking feasibility and flagging gaps/dependencies.
@@ -25,6 +25,7 @@ Seven custom agents drive the actual workflows here (see the agents dropdown in 
 - **product-owner** — reads `docs/reqs/`, `docs/architecture.md`, and any approved `docs/designs/`, and drafts/updates stories under `docs/userstories/` following [.github/instructions/user-stories.instructions.md](instructions/user-stories.instructions.md).
 - **automation-qa** — runs after the product-owner's first pass: reads the domain's drafted stories and writes a test-automation plan to `docs/qa/<domain>.md`. It only plans automation-layer work (Playwright E2E/visual, backend API/contract suites, harness, CI wiring, test data, testability hooks, perf smoke) and never writes stories or touches a story's acceptance criteria or test case requirements — those describe developer-owned unit tests.
 - **ticket-sync** — syncs `Status: Ready`+ stories from `docs/userstories/` into the configured ticket tracker (Jira or Kaneo — chosen in `docs/tickets/config.md`) as Stories with per-domain Epics and Sub-tasks, and pulls issue status back into the story files. Never authors or edits story content.
+- **tech-lead** — reads actionable tickets from Jira or Kaneo (both synced stories and standalone board bugs/tasks), enriches them with `docs/` context, sequences them by dependency, and dispatches external coding, unit-testing, and code-review subagents configured in [docs/tickets/agents.md](../docs/tickets/agents.md) onto per-ticket branches and commits. Never writes production code, unit tests, or self-reviews inline.
 
 Prefer switching to the relevant agent for requirements, architecture, design, story, or ticket-sync work rather than doing it in the default agent, so the right tool scope and workflow apply.
 
@@ -47,6 +48,9 @@ flowchart LR
     AQA -->|items ready for stories| PO
     AQA -->|testability gap| ARCH
     PO -->|stories Ready| TICKETS[ticket-sync]
+    TICKETS -->|deliver Ready tickets| TL[tech-lead]
+    TL -->|architecture gap| ARCH
+    TL -->|story or AC gap| PO
 ```
 
 Automation planning is a round trip: the product-owner drafts the domain's feature stories, `automation-qa` plans the suite against those real stories, and the product-owner then drafts one enabler story per automation item before syncing the domain to the ticket tracker.
@@ -56,7 +60,7 @@ Design is the default next step after architecture for any domain with a UI, but
 ## General Conventions
 
 - Never silently assume missing details. Flag assumptions in your response and document them in the affected file (`docs/architecture.md`'s Assumptions section, or a story's `Notes:` section).
-- Keep [docs/project-overview.md](../docs/project-overview.md) up to date. It's a high-level view for general understanding of the project, from which someone can drill down into `docs/reqs/`, `docs/architecture.md`, `docs/designs/`, or `docs/userstories/`. Each agent keeps its own slice of it current as part of its own Workflow (see each `.github/agents/*.agent.md`): business-analyst maintains the Domains table's `Purpose`/`Requirements` cells, the Key Features by Domain section, and the `docs/reqs/` Status bullet; architect maintains the `Architecture` column, Architecture at a Glance, and the architecture/technical-decisions Status bullets; designer maintains the `Designs` column and its Status bullet; product-owner maintains the `Stories` column and its Status bullet; automation-qa maintains the `docs/qa/` Status bullet; ticket-sync maintains the Tickets Status bullet.
+- Keep [docs/project-overview.md](../docs/project-overview.md) up to date. It's a high-level view for general understanding of the project, from which someone can drill down into `docs/reqs/`, `docs/architecture.md`, `docs/designs/`, or `docs/userstories/`. Each agent keeps its own slice of it current as part of its own Workflow (see each `.github/agents/*.agent.md`): business-analyst maintains the Domains table's `Purpose`/`Requirements` cells, the Key Features by Domain section, and the `docs/reqs/` Status bullet; architect maintains the `Architecture` column, Architecture at a Glance, and the architecture/technical-decisions Status bullets; designer maintains the `Designs` column and its Status bullet; product-owner maintains the `Stories` column and its Status bullet; automation-qa maintains the `docs/qa/` Status bullet; ticket-sync maintains the Tickets Status bullet; tech-lead maintains the Delivery Status bullet.
 
 - Keep `docs/technical-decisions/` and `docs/risk-log/` clean: they describe current truth and git holds the history. When a decision is reversed back to an earlier one, reinstate the earlier entry and delete the unneeded intermediate ones; merge duplicate risks and drop obsolete closed ones. Confirm any deletion with the user first (see each folder's `readme.md`).
 - Each agent keeps its own area tidy as it works — removing or renaming obsolete files (via `git mv`/`git rm`, after confirming deletions) and fixing links to them — and flags stale references in another agent's area rather than editing it. Agents use the terminal only for these file moves/deletes.

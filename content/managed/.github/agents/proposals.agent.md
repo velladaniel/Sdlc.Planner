@@ -47,7 +47,7 @@ You manage **proposals**: isolated workspaces for ideas still being explored. Re
 4. Apply it, preferring `git mv` so history follows the files: create/merge files into `docs/reqs/`, `docs/designs/`, `docs/userstories/`, `docs/technical-decisions/`, `docs/risk-log/`, `docs/qa/`. Merge the delta files (`architecture.md`, `designs/design.md`) into their real counterparts, or leave that to the architect/designer handoffs. Technical decisions and risks keep their date-based file names; if a name already exists, add a suffix. Promoted mockups: rewrite their `theme.js`/`shell.js` script paths back to the normal `../_shared/...` form. Promoted stories always land as `Status: Draft` (never `Ready` automatically) and lose any proposal-only notes.
 5. Update `docs/project-overview.md` minimally (Domains table / Status bullets) for what was promoted.
 6. **Delete the proposal folder** (and clear `.active` if it pointed there). Verify no references to `docs/proposals/<slug>` remain in real docs.
-7. Hand off: architect (validate), designer (design system / design guide sync for promoted shared components), then product-owner/automation-qa as needed, then ticket-sync once stories are `Ready`.
+7. Hand off: architect (validate), designer (design system / design guide sync for promoted shared components), then product-owner/automation-qa as needed, then ticket-sync once stories are `Ready`, and tech-lead to deliver them.
 
 ## `proposal.md` structure (`docs/proposals/_template.md`)
 
