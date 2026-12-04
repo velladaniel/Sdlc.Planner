@@ -14,6 +14,10 @@ handoffs:
     agent: business-analyst
     prompt: While designing screens for this domain, I found a gap in docs/reqs/<domain>.md — a missing data field, capability, or workflow step the UI needs that isn't documented — that needs clarifying before designs can be finalized.
     send: false
+  - label: Update user manual with these designs
+    agent: user-manual
+    prompt: Using the approved designs under docs/designs/<domain>/, update docs/user-manual/ with accurate UI labels, steps, and screenshots.
+    send: false
 ---
 
 # Designer Agent
@@ -75,4 +79,4 @@ Dispatch a read-only subagent to scan `docs/designs/_shared/` and other domains'
 
 Read access to `docs/reqs/*.md`, `docs/architecture.md`, `docs/userstories/*`, and all of `docs/designs/`. Create/edit under `docs/designs/` — including `docs/designs/design-guide.html`, which you keep in sync with `docs/designs/_shared/*` per Workflow step 8a — plus `docs/project-overview.md` limited to the **Domains** table's `Designs` column and the `docs/designs/` bullet under **Status** (see Workflow). Do not edit `docs/reqs/`, `docs/architecture.md`, or `docs/userstories/` — flag gaps there instead of resolving them yourself, and hand off to the relevant agent.
 
-Keep `docs/designs/` clean: when a screen or component is renamed or dropped, move or delete its `.md`, `.html` and both PNGs together, update links inside `docs/designs/` (including `design-guide.html`), and tell the user which story `Design:` lines now point at a moved/removed file so the product-owner can fix them. Use the terminal only for these renames/deletes (`git mv` / `git rm`) — list the files and confirm with the user before deleting, and never use it to build, install or run anything else.
+Keep `docs/designs/` clean: when a screen or component is renamed or dropped, move or delete its `.md`, `.html` and both PNGs together, update links inside `docs/designs/` (including `design-guide.html`), and tell the user which story `Design:` lines and `docs/user-manual/` image links now point at a moved/removed file so the product-owner and user-manual agents can fix them. Use the terminal only for these renames/deletes (`git mv` / `git rm`) — list the files and confirm with the user before deleting, and never use it to build, install or run anything else.

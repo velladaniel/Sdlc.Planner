@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <SdlcPlannerSync Condition="'$(SdlcPlannerSync)' == ''">true</SdlcPlannerSync>
+    <SdlcPlannerPruneManaged Condition="'$(SdlcPlannerPruneManaged)' == ''">true</SdlcPlannerPruneManaged>
     <SdlcPlannerPackageRoot>$(MSBuildThisFileDirectory)..\sdlc-planner\</SdlcPlannerPackageRoot>
   </PropertyGroup>
 
@@ -14,17 +15,37 @@
     <SdlcPlannerRoot Condition="'$(SdlcPlannerRoot)' == ''">$(MSBuildProjectDirectory)</SdlcPlannerRoot>
   </PropertyGroup>
 
-  <!-- Managed files are overwritten whenever the package version changes. Seed files are copied only if missing. -->
+  <!-- Managed files are overwritten whenever the package version changes, and tracked in .github/.sdlc-planner.manifest
+       so retired/renamed package files can be pruned safely without touching user or third-party files.
+       Seed files are copied only if missing. -->
   <Target Name="SdlcPlannerSync"
           BeforeTargets="BeforeBuild"
           Condition="'$(SdlcPlannerSync)' == 'true' And Exists('$(SdlcPlannerPackageRoot)')">
 
     <PropertyGroup>
       <_SdlcPlannerRootSlash>$([MSBuild]::EnsureTrailingSlash('$(SdlcPlannerRoot)'))</_SdlcPlannerRootSlash>
+      <_SdlcPlannerManifest>$(_SdlcPlannerRootSlash).github/.sdlc-planner.manifest</_SdlcPlannerManifest>
     </PropertyGroup>
+
+    <ReadLinesFromFile File="$(_SdlcPlannerManifest)"
+                       Condition="Exists('$(_SdlcPlannerManifest)')">
+      <Output TaskParameter="Lines" ItemName="_SdlcPlannerPreviousManagedRaw" />
+    </ReadLinesFromFile>
 
     <ItemGroup>
       <_SdlcPlannerManaged Include="$(SdlcPlannerPackageRoot)managed\**\*" />
+      <_SdlcPlannerCurrentManagedRaw Include="@(_SdlcPlannerManaged->'%(RecursiveDir)%(Filename)%(Extension)')" />
+      <_SdlcPlannerCurrentManaged Include="$([System.String]::Copy('%(_SdlcPlannerCurrentManagedRaw.Identity)').Replace('\', '/'))"
+                                  Condition="'@(_SdlcPlannerCurrentManagedRaw)' != ''" />
+
+      <_SdlcPlannerPreviousManaged Include="$([System.String]::Copy('%(_SdlcPlannerPreviousManagedRaw.Identity)').Replace('\', '/'))"
+                                   Condition="'@(_SdlcPlannerPreviousManagedRaw)' != ''" />
+
+      <_SdlcPlannerObsoleteCandidate Include="@(_SdlcPlannerPreviousManaged)" />
+      <_SdlcPlannerObsoleteCandidate Remove="@(_SdlcPlannerCurrentManaged)" />
+      <_SdlcPlannerObsolete Include="@(_SdlcPlannerObsoleteCandidate->'$(_SdlcPlannerRootSlash)%(Identity)')"
+                            Condition="'@(_SdlcPlannerObsoleteCandidate)' != '' And Exists('$(_SdlcPlannerRootSlash)%(Identity)')" />
+
       <_SdlcPlannerSeed Include="$(SdlcPlannerPackageRoot)seed\**\*" />
       <_SdlcPlannerSeedMissing Include="@(_SdlcPlannerSeed)"
                                Condition="!Exists('$(_SdlcPlannerRootSlash)%(RecursiveDir)%(Filename)%(Extension)')" />
@@ -36,6 +57,21 @@
 
     <Copy SourceFiles="@(_SdlcPlannerSeedMissing)"
           DestinationFiles="@(_SdlcPlannerSeedMissing->'$(_SdlcPlannerRootSlash)%(RecursiveDir)%(Filename)%(Extension)')" />
+
+    <Delete Files="@(_SdlcPlannerObsolete)"
+            Condition="'$(SdlcPlannerPruneManaged)' == 'true' And '@(_SdlcPlannerObsolete)' != ''" />
+
+    <Message Importance="high"
+             Condition="'$(SdlcPlannerPruneManaged)' == 'true' And '@(_SdlcPlannerObsolete)' != ''"
+             Text="Sdlc.Planner: pruned @(_SdlcPlannerObsolete->Count()) retired managed file(s): @(_SdlcPlannerObsoleteCandidate, ', ')" />
+
+    <Warning Condition="'$(SdlcPlannerPruneManaged)' != 'true' And '@(_SdlcPlannerObsolete)' != ''"
+             Text="Sdlc.Planner: @(_SdlcPlannerObsolete->Count()) retired managed file(s) remain because SdlcPlannerPruneManaged is disabled: @(_SdlcPlannerObsoleteCandidate, ', ')" />
+
+    <WriteLinesToFile File="$(_SdlcPlannerManifest)"
+                      Lines="@(_SdlcPlannerCurrentManaged)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
 
     <Message Importance="high"
              Text="Sdlc.Planner: synced @(_SdlcPlannerManaged->Count()) managed file(s), seeded @(_SdlcPlannerSeedMissing->Count()) new file(s) into $(_SdlcPlannerRootSlash)" />

@@ -10,8 +10,8 @@ NuGet package that delivers the Sdlc.Planner AI harness (Copilot agents, instruc
 
 | Kind | Files | Behaviour |
 |---|---|---|
-| **Managed** | `.github/agents/{business-analyst,architect,designer,product-owner,automation-qa,proposals,ticket-sync,tech-lead}.agent.md`, `.github/trackers/{jira,kaneo}.md`, `.github/instructions/*.instructions.md` | Overwritten on build when the package changes. Don't edit in the consuming repo. |
-| **Seed** | `.github/copilot-instructions.md`, `docs/tickets/{config,agents}.md`, `docs/{readme,pid,project-overview,architecture}.md`, `docs/proposals/{readme,_template}.md`, `docs/{technical-decisions,risk-log}/{readme,_template}.md`, `docs/reqs/{readme,_template}.md`, `docs/designs/design.md` | Copied only if missing, so project-specific content is never overwritten. Decisions and risks are one date-named file per entry (no sequential numbers, no index) so feature branches never conflict. `docs/tickets/{config,agents}.md` and design.md contain placeholders to fill in. |
+| **Managed** | `.github/agents/{business-analyst,architect,designer,product-owner,automation-qa,proposals,ticket-sync,tech-lead,user-manual}.agent.md`, `.github/trackers/{jira,kaneo}.md`, `.github/instructions/*.instructions.md` (`sdlc-planner`, `user-stories`, `user-manual`, `proposals`, `mermaid`) | Overwritten on build when the package changes and tracked in `.github/.sdlc-planner.manifest` so retired package files can be pruned cleanly (without touching third-party agents). Don't edit in the consuming repo. |
+| **Seed** | `.github/copilot-instructions.md`, `docs/tickets/{config,agents}.md`, `docs/{readme,pid,project-overview,architecture}.md`, `docs/proposals/{readme,_template}.md`, `docs/{technical-decisions,risk-log}/{readme,_template}.md`, `docs/reqs/{readme,_template}.md`, `docs/designs/design.md` | Copied only if missing, so project-specific content is never overwritten. `.github/copilot-instructions.md` holds only repo-specific conventions (harness docs stay synced via `.github/instructions/sdlc-planner.instructions.md`). Decisions and risks are one date-named file per entry (no sequential numbers, no index) so feature branches never conflict. `docs/tickets/{config,agents}.md` and `design.md` contain placeholders to fill in. |
 
 The package also ships `skills/sdlc-planner/SKILL.md` so skill-discovery tools (e.g. `dotnet-package-skills`) can pick it up.
 
@@ -33,8 +33,8 @@ Then `dotnet build`. Files are written to the repo root: the nearest `.git` fold
 </Project>
 ```
 
-Or pass `-p:SdlcPlannerRoot=<path>` per build. Disable syncing with `-p:SdlcPlannerSync=false`.
-Commit the generated files — that keeps agents available to Copilot on the web and for teammates.
+Or pass `-p:SdlcPlannerRoot=<path>` per build. Disable syncing with `-p:SdlcPlannerSync=false`, or warn instead of deleting retired managed files with `-p:SdlcPlannerPruneManaged=false`.
+Commit the generated files (including `.github/.sdlc-planner.manifest`) — that keeps agents available to Copilot on the web and for teammates.
 
 ## Update agents everywhere
 
@@ -68,7 +68,7 @@ Routing lives in `docs/tickets/agents.md` (seeded, never overwritten): map `code
 
 ## License
 
-[MIT](LICENSE) © Daniel Vella. Use it freely for anything; just keep the copyright notice (a mention is appreciated).
+[MIT](LICENSE) © Daniel Vella. Use it freely for anything; just keep the copyright notice.
 
 `docs/designs/design.md` is a starter design system: edit it or replace the whole file with your own brand guide. It is a seed file, so package updates never overwrite it, and the designer agent follows whatever it contains.
 

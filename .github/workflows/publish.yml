@@ -21,6 +21,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Validate harness
+        shell: pwsh
+        run: ./scripts/validate.ps1
+
       - name: Resolve version
         id: version
         shell: bash

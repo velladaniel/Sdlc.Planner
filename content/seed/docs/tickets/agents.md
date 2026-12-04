@@ -20,7 +20,7 @@ If any required `<PLACEHOLDER>` remains when **tech-lead** runs, it inspects the
 `tech-lead` evaluates rows **top-to-bottom** per stage (`code`, `unit-test`, `review`). Put specific conditional rules **above** fallback (`default`) rows.
 
 - If a vertical ticket matches **multiple** `code` rows (for example, a story touching both backend APIs and a UI screen with `Design:` links), `tech-lead` dispatches each matched `code` agent in table order with its slice of the ticket before moving to `unit-test`.
-- Never map any row to Sdlc.Planner's own planning/bookkeeping agents (`business-analyst`, `architect`, `designer`, `product-owner`, `automation-qa`, `proposals`, `ticket-sync`, `tech-lead`).
+- Never map any row to Sdlc.Planner's own planning/bookkeeping agents (`business-analyst`, `architect`, `designer`, `product-owner`, `automation-qa`, `proposals`, `ticket-sync`, `tech-lead`, `user-manual`).
 
 | Stage | Condition | Agent | Invocation hints (included in the subagent brief) |
 |---|---|---|---|

@@ -1,8 +1,8 @@
 # Project Overview
 
-*Start here after [pid.md](pid.md).* This is the living entry point for the project — a stakeholder-level summary of where things stand, and a basic user guide to the rest of the documentation set so anyone (technical or not) can find what they need: [reqs/](reqs/) for detailed domain requirements, [architecture.md](architecture.md) for technical design, [designs/](designs/) for approved screen mockups, [technical-decisions/](technical-decisions/readme.md) for the "why" behind key choices, [userstories/](userstories/) for what's being delivered.
+*Start here after [pid.md](pid.md).* This is the living entry point for the project — a stakeholder-level summary of where things stand, and a basic user guide to the rest of the documentation set so anyone (technical or not) can find what they need: [reqs/](reqs/) for detailed domain requirements, [architecture.md](architecture.md) for technical design, [designs/](designs/) for approved screen mockups, [technical-decisions/](technical-decisions/readme.md) for the "why" behind key choices, [userstories/](userstories/) for what's being delivered, [user-manual/](user-manual/) for end-user documentation.
 
-> This file is seeded from [pid.md](pid.md) and then kept up to date by whichever agent's change affects the big picture — primarily **business-analyst** (new/changed `reqs/`) and **architect** (new/changed `architecture.md`), per the General Conventions in `.github/copilot-instructions.md`. Unlike `pid.md`, this is a living summary, not a one-time snapshot.
+> This file is seeded from [pid.md](pid.md) and then kept up to date by whichever agent's change affects the big picture — primarily **business-analyst** (new/changed `reqs/`) and **architect** (new/changed `architecture.md`), per the Shared Documentation Conventions in `.github/instructions/sdlc-planner.instructions.md`. Unlike `pid.md`, this is a living summary, not a one-time snapshot.
 
 ## What is this project?
 
@@ -21,6 +21,7 @@ flowchart LR
     DES --> STORY
     STORY --> TRACKER[Ticket tracker]
     TRACKER --> DELIVERY[src/ &amp; tests/]
+    DELIVERY --> UM[user-manual/]
 ```
 
 Not every domain needs every stage — a backend/infra-only piece of work can skip straight from `architecture.md` to `userstories/` with no `designs/` entry. The **Domains** table below shows how far each domain has progressed through this pipeline.
@@ -42,7 +43,7 @@ See [architecture.md](architecture.md) for full detail: diagrams, API shapes, da
 
 ## Status
 
-Dated, newest-first status bullets — one per agent that changed the big picture (business-analyst, architect, designer, product-owner, automation-qa, ticket-sync, tech-lead).
+Dated, newest-first status bullets — one per agent that changed the big picture (business-analyst, architect, designer, product-owner, automation-qa, ticket-sync, tech-lead, user-manual).
 
 ## Where to Go Next
 
@@ -56,3 +57,4 @@ Switch to the relevant agent from the Chat view's agent picker (see [readme.md](
 - Ready to plan test automation? Use the **automation-qa** agent.
 - Ready to push `Status: Ready` stories into the ticket tracker (Jira or Kaneo)? Use the **ticket-sync** agent.
 - Ready to implement tickets from Jira or Kaneo through your coding, unit-testing, and code-review agents? Use the **tech-lead** agent.
+- Ready to write or update the end-user manual (`docs/user-manual/`) from approved designs, requirements, or delivered features? Use the **user-manual** agent.

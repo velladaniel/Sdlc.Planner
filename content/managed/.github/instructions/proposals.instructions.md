@@ -4,7 +4,7 @@ description: 'Rules for proposals: isolated brainstorming/work-in-progress works
 ---
 # Proposals
 
-A **proposal** is an isolated sandbox for an idea you're still exploring — requirements, architecture notes, designs, risks, decisions, even draft stories — that you may show to stakeholders, iterate on, run alongside other ideas, discard, or promote. **The real documentation (`docs/reqs/`, `docs/architecture.md`, `docs/designs/`, `docs/userstories/`, `docs/technical-decisions/`, `docs/risk-log/`, `docs/project-overview.md`, `docs/qa/`) and the ticket tracker only ever contain approved work.**
+A **proposal** is an isolated sandbox for an idea you're still exploring — requirements, architecture notes, designs, risks, decisions, even draft stories — that you may show to stakeholders, iterate on, run alongside other ideas, discard, or promote. **The real documentation (`docs/reqs/`, `docs/architecture.md`, `docs/designs/`, `docs/userstories/`, `docs/technical-decisions/`, `docs/risk-log/`, `docs/project-overview.md`, `docs/qa/`, `docs/user-manual/`) and the ticket tracker only ever contain approved work.**
 
 ## Layout
 
@@ -18,6 +18,7 @@ docs/proposals/<slug>/
   technical-decisions/YYYY-MM-DD-slug.md
   risk-log/YYYY-MM-DD-slug.md
   qa/<domain>.md
+  user-manual/README.md    # proposal-only user guide delta (not a full copy)
 ```
 
 - `<slug>` is short kebab-case (e.g. `self-service-onboarding`). Several proposals can exist side by side; each is fully independent. There is **no index file** — list `docs/proposals/` to see them.
@@ -59,4 +60,4 @@ When the user says they are brainstorming / exploring / drafting a proposal, or 
 
 ## Promotion
 
-Only the `proposals` agent promotes, and only when the user explicitly approves. See its workflow. After promotion the proposal folder is deleted and the normal pipeline takes over (architect validation → designer → product-owner → automation-qa → ticket-sync → tech-lead).
+Only the `proposals` agent promotes, and only when the user explicitly approves. See its workflow. After promotion the proposal folder is deleted and the normal pipeline takes over (architect validation → designer → product-owner → automation-qa → ticket-sync → tech-lead, plus `user-manual` when user-facing workflows changed).

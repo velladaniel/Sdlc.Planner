@@ -4,11 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <NuGetAudit>false</NuGetAudit>
     <PackageId>Sdlc.Planner</PackageId>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Authors>Daniel Vella</Authors>
     <Copyright>Copyright (c) Daniel Vella</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Description>Sdlc.Planner AI harness: Copilot agents, instructions and docs templates (requirements, architecture, designs, user stories, QA, ticket sync and tech-lead delivery orchestration for Jira or Kaneo) synced into the consuming repo on build.</Description>
+    <Description>Sdlc.Planner AI harness: Copilot agents, instructions and docs templates (requirements, architecture, designs, user stories, QA, ticket sync, tech-lead delivery orchestration for Jira or Kaneo, and end-user manual) synced into the consuming repo on build.</Description>
     <PackageTags>copilot;agents;skills;sdlc;planning</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://www.nuget.org/packages/Sdlc.Planner</PackageProjectUrl>

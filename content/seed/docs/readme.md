@@ -26,14 +26,15 @@ Everything else (planning agents, instructions, skills) is repo-relative and nee
 | `designs/` | HTML+Tailwind screen/component mockups (with screenshots), organized by domain (shared patterns under `designs/_shared/`). `designs/design.md` is the brand & UI system reference every mockup must stay consistent with. |
 | `userstories/` | User stories derived from `reqs/`, `architecture.md`, and any approved `designs/`, organized by domain. Each story follows the template in `.github/instructions/user-stories.instructions.md`. |
 | `qa/` | One test-automation plan per domain (`qa/<domain>.md`): the critical journeys worth automating and the candidate automation work items the product-owner turns into enabler stories. Automation-layer only — developer unit tests stay in the stories themselves. |
+| `user-manual/` | End-user software manual organized with the Diátaxis framework: overview/TOC (`README.md`), Getting Started tutorial, role/task-based how-to guides (`guides/`), factual reference, symptom-first troubleshooting, A–Z glossary, and state-specific screenshots (`images/`). |
 | [tickets/](tickets/config.md) | Ticket-tracker config (`config.md`), external subagent routing (`agents.md`), plus sync bookkeeping (`groups.md`, `retirements.md`) used by `ticket-sync` and `tech-lead`. |
-| `.github/agents/` | The eight Sdlc.Planner custom agents described below (plus any third-party `.agent.md` files you add for `tech-lead` to dispatch). |
+| `.github/agents/` | The nine Sdlc.Planner custom agents described below (plus any third-party `.agent.md` files you add for `tech-lead` to dispatch). |
 | `.github/trackers/` | One adapter per supported ticket tracker (Jira, Kaneo) mapping the neutral `ticket-sync` and `tech-lead` operations to that tracker's MCP tools. |
 | `.github/instructions/` | Conventions that auto-apply when working in matching files (e.g. the user story template applies under `userstories/`). |
 
 ## How to Use the Agents
 
-Switch agents from the agent picker in the Chat view (not the default agent) so the right instructions and tool scope apply. There are eight: seven pipeline agents, used roughly in this order for a new piece of work, plus **proposals** for brainstorming (see below):
+Switch agents from the agent picker in the Chat view (not the default agent) so the right instructions and tool scope apply. There are nine: eight pipeline agents, used roughly in this order for a new piece of work, plus **proposals** for brainstorming (see below):
 
 1. **business-analyst** — give it a raw idea in your own words. On a fresh project it reads `pid.md` first for context. It figures out which domain the idea belongs to (or proposes a new one), checks feasibility against existing requirements and `architecture.md`, flags gaps/missing dependencies, and writes/updates `reqs/<domain>.md`.
 2. **architect** — reads `reqs/`, validates it against the current `architecture.md`, and updates the architecture to match (new sections, diagrams, tech choices).
@@ -42,8 +43,9 @@ Switch agents from the agent picker in the Chat view (not the default agent) so 
 5. **automation-qa** — reads the domain's drafted stories and plans the test automation around them in `qa/<domain>.md`: which journeys get automated at which layer (Playwright E2E/visual, backend API/contract), plus harness, CI wiring, test data, and testability hooks. It never writes stories or edits a story's acceptance criteria — the product-owner turns each of its items into an enabler story in the same domain folder.
 6. **ticket-sync** — syncs `Status: Ready`+ stories from `userstories/` into the configured ticket tracker (Jira or Kaneo — chosen in `docs/tickets/config.md`) as Stories with per-domain groups (Epics) and Sub-tasks, and pulls issue status back into the story files. Never authors or edits story content.
 7. **tech-lead** — reads actionable tickets from Jira or Kaneo (both synced stories and standalone board bugs/tasks), enriches them with `docs/` context, sequences them by dependency, and dispatches external coding, unit-testing, and code-review subagents configured in [tickets/agents.md](tickets/agents.md) onto per-ticket branches and commits (with up to 2 auto-fix rounds before moving tickets to `In Review`). Never writes production code, unit tests, or self-reviews itself.
+8. **user-manual** — reads `reqs/`, `designs/`, `userstories/`, and `architecture.md` (plus `src/` if shipped) to write and maintain the end-user manual under `user-manual/` using the Diátaxis framework (overview/TOC, Getting Started tutorial, role/task how-to guides with screenshots, reference, symptom-first troubleshooting, A–Z glossary) in plain user language.
 
-Each agent stays in its own lane (business-analyst only edits `reqs/`, architect only edits `architecture.md`, designer only edits `designs/`, product-owner only edits `userstories/`, automation-qa only edits `qa/`, ticket-sync only edits the `Status`/`Ticket:` bookkeeping on a story, tech-lead orchestrates external coding/testing/review subagents and branch/tracker state without writing code itself, proposals only edits `proposals/` until it promotes an approved proposal) and hands off to the next one when its part is done — you'll see handoff buttons appear after a response, so the right context carries over rather than manually switching agents:
+Each agent stays in its own lane (business-analyst only edits `reqs/`, architect only edits `architecture.md`, designer only edits `designs/`, product-owner only edits `userstories/`, automation-qa only edits `qa/`, ticket-sync only edits the `Status`/`Ticket:` bookkeeping on a story, tech-lead orchestrates external coding/testing/review subagents and branch/tracker state without writing code itself, user-manual only edits `user-manual/`, proposals only edits `proposals/` until it promotes an approved proposal) and hands off to the next one when its part is done — you'll see handoff buttons appear after a response, so the right context carries over rather than manually switching agents:
 
 ```mermaid
 flowchart LR
@@ -63,6 +65,10 @@ flowchart LR
     TICKETS -->|deliver Ready tickets| TL[tech-lead]
     TL -->|architecture gap| ARCH
     TL -->|story or AC gap| PO
+    DES -->|update user docs| UM[user-manual]
+    TL -->|update user docs| UM
+    UM -->|requirements gap| BA
+    UM -->|design gap| DES
 ```
 
 Automation planning is a round trip: the product-owner drafts the feature stories, automation-qa plans the suite against them, and the product-owner then drafts one enabler story per automation item before the domain is synced to the ticket tracker.
@@ -76,7 +82,7 @@ Every story has a `Status` that moves `Draft` → `Ready` → `In Progress` → 
 Use the **proposals** agent when you want to explore an idea without committing to it:
 
 1. Ask the proposals agent to *create* a proposal (e.g. "new proposal: bulk-export"). It creates `proposals/<slug>/` and makes it the active one (stored in the git-ignored `proposals/.active`).
-2. Switch to any other agent (business-analyst, architect, designer, product-owner, automation-qa) and work as usual. While a proposal is active, they write only inside `proposals/<slug>/` (mirroring the real `docs/` layout) and start every reply with `Proposal: <slug>`. ticket-sync and tech-lead ignore proposals entirely.
+2. Switch to any other agent (business-analyst, architect, designer, product-owner, automation-qa, user-manual) and work as usual. While a proposal is active, they write only inside `proposals/<slug>/` (mirroring the real `docs/` layout) and start every reply with `Proposal: <slug>`. ticket-sync and tech-lead ignore proposals entirely.
 3. Ask the proposals agent to *share* it to get a stakeholder one-pager (`share.md`) plus the mockups to show.
 4. Run several ideas in parallel by *switching* the active proposal, or *leave* proposal mode to work on the real docs.
 5. When an idea is approved, ask the proposals agent to *promote* it: it shows a plan, merges the content into the real docs on your confirmation (stories land as `Draft`), and deletes the proposal folder. Rejected ideas are simply *discarded*.
